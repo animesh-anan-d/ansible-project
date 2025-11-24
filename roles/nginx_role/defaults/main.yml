@@ -1,0 +1,11 @@
+---
+nginx_package: nginx
+nginx_service_name: nginx
+bootstrap_url: "https://github.com/startbootstrap/startbootstrap-freelancer/archive/gh-pages.zip"
+bootstrap_tmp: "/tmp/bootstrap"
+bootstrap_zip: "{{ bootstrap_tmp }}/template.zip"
+bootstrap_subdir: "startbootstrap-freelancer-gh-pages"
+bootstrap_dest: "/usr/share/nginx/html"
+nginx_conf_src: "nginx.conf"
+nginx_conf_dest: "/etc/nginx/nginx.conf"
+log_lines: 50

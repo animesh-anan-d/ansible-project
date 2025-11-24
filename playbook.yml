@@ -1,0 +1,7 @@
+---
+- name: Nginx setup with Bootstrap Template on Port 82
+  hosts: localhost
+  become: yes
+  roles:
+    - nginx_role
+

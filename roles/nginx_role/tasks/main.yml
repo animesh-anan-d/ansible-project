@@ -1,0 +1,78 @@
+---
+- name: Ensure nginx is installed
+  apt:
+    name: "{{ nginx_package }}"
+    state: present
+    update_cache: yes
+
+- name: Copy nginx config
+  copy:
+    src: "nginx.conf"
+    dest: "{{ nginx_conf_dest }}"
+    mode: '0644'
+  notify: restart nginx
+
+
+- name: Create temporary directory
+  file:
+    path: "{{ bootstrap_tmp }}"
+    state: directory
+    mode: '0755'
+
+- name: Download Bootstrap template
+  get_url:
+    url: "{{ bootstrap_url }}"
+    dest: "{{ bootstrap_zip }}"
+    mode: '0644'
+
+- name: Unarchive Bootstrap template
+  unarchive:
+    src: "{{ bootstrap_zip }}"
+    dest: "{{ bootstrap_tmp }}/"
+    remote_src: yes
+
+- name: Copy Bootstrap files to nginx html directory
+  copy:
+    src: "{{ bootstrap_tmp }}/{{ bootstrap_subdir }}/"
+    dest: "{{ bootstrap_dest }}/"
+    remote_src: yes
+
+- name: Start nginx service
+  service:
+    name: "{{ nginx_service_name }}"
+    state: started
+    enabled: yes
+
+- name: Check nginx status
+  command: systemctl status {{ nginx_service_name }}
+  register: nginx_status
+
+- name: Print nginx status
+  debug:
+    msg: "{{ nginx_status.stdout_lines }}"
+
+- name: Get CPU utilization
+  shell: top -bn1 | grep "Cpu(s)"
+  register: cpu_util
+
+- name: Print CPU utilization
+  debug:
+    msg: "{{ cpu_util.stdout }}"
+
+- name: Get last {{ log_lines }} lines of error log
+  shell: tail -n {{ log_lines }} /var/log/nginx/error.log
+  register: error_logs
+
+- name: Get last {{ log_lines }} lines of access log
+  shell: tail -n {{ log_lines }} /var/log/nginx/access.log
+  register: access_logs
+
+- name: Print last 50 lines of Nginx logs
+  block:
+    - name: Error log
+      debug:
+        var: error_logs.stdout_lines
+
+    - name: Access log
+      debug:
+        var: access_logs.stdout_lines

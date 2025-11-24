@@ -1,0 +1,4 @@
+---
+nginx_package: nginx
+log_lines: 50
+nginx_listen_port: 82
